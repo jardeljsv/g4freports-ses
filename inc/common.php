@@ -10,7 +10,7 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath((string)$_SERVER['SCRIPT_FILE
 
 
 if (!defined('PLUGIN_G4FREPORTS_VERSION')) {
-    define('PLUGIN_G4FREPORTS_VERSION', '1.8.26-rc2');
+    define('PLUGIN_G4FREPORTS_VERSION', '1.8.26-rc3');
 }
 if (!defined('PLUGIN_G4FREPORTS_MIN_GLPI')) {
     define('PLUGIN_G4FREPORTS_MIN_GLPI', '10.0.0');
