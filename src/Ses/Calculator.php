@@ -556,6 +556,7 @@ class Calculator
         ];
         $snapshot['financial'] = FinancialSummary::build($snapshot);
         $snapshot['severity_review'] = SeverityReview::build($snapshot, $slaContext);
+        if (isset($data['pending_portfolio'])) $snapshot['pending_portfolio'] = $data['pending_portfolio'];
         return $snapshot;
     }
 
