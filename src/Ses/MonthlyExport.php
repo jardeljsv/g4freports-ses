@@ -12,6 +12,7 @@ final class MonthlyExport
     private const REVIEW_PROFILE = 'ses-monthly-v2';
     private const REFINED_PROFILE = 'ses-monthly-v3';
     private const PORTFOLIO_PROFILE = 'ses-monthly-v4';
+    private const ACTIONS_PROFILE = 'ses-monthly-v5';
     /** Stamp only newly generated data, before its draft/revision fingerprint. */
     public static function stamp(array $snapshot): array
     {
@@ -20,7 +21,7 @@ final class MonthlyExport
             self::profile($snapshot);
             return $snapshot;
         }
-        $snapshot['monthly_export'] = ['profile' => array_key_exists('pending_portfolio', $snapshot) ? self::PORTFOLIO_PROFILE : (array_key_exists('severity_review', $snapshot) ? self::REFINED_PROFILE : Profile::ID)];
+        $snapshot['monthly_export'] = ['profile' => array_key_exists('pending_portfolio', $snapshot) ? self::ACTIONS_PROFILE : (array_key_exists('severity_review', $snapshot) ? self::REFINED_PROFILE : Profile::ID)];
         return $snapshot;
     }
 
@@ -35,9 +36,9 @@ final class MonthlyExport
         if (!array_key_exists('monthly_export', $snapshot)) return Profile::ID;
         $metadata = $snapshot['monthly_export'];
         if (!is_array($metadata) || array_keys($metadata) !== ['profile']
-            || !in_array($metadata['profile'] ?? null, [Profile::ID, self::REVIEW_PROFILE, self::REFINED_PROFILE, self::PORTFOLIO_PROFILE], true)
-            || (in_array($metadata['profile'], [self::REVIEW_PROFILE, self::REFINED_PROFILE, self::PORTFOLIO_PROFILE], true) && !is_array($snapshot['severity_review'] ?? null))
-            || ($metadata['profile'] === self::PORTFOLIO_PROFILE && !is_array($snapshot['pending_portfolio'] ?? null))) {
+            || !in_array($metadata['profile'] ?? null, [Profile::ID, self::REVIEW_PROFILE, self::REFINED_PROFILE, self::PORTFOLIO_PROFILE, self::ACTIONS_PROFILE], true)
+            || (in_array($metadata['profile'], [self::REVIEW_PROFILE, self::REFINED_PROFILE, self::PORTFOLIO_PROFILE, self::ACTIONS_PROFILE], true) && !is_array($snapshot['severity_review'] ?? null))
+            || (in_array($metadata['profile'], [self::PORTFOLIO_PROFILE, self::ACTIONS_PROFILE], true) && !is_array($snapshot['pending_portfolio'] ?? null))) {
             throw new \RuntimeException('O formato mensal registrado nesta revisão não é compatível com esta instalação. Os dados JSON continuam disponíveis; nenhuma nova apuração foi realizada.', 409);
         }
         return $metadata['profile'];
@@ -53,7 +54,7 @@ final class MonthlyExport
         Profile::assertInstalled();
         // The fixed registry deliberately has no dynamic class/path lookup.
         $exporter = $format === 'docx'
-            ? ($profile === self::PORTFOLIO_PROFILE ? new Monthly\V4\DocxExporter() : ($profile === self::REFINED_PROFILE ? new Monthly\V3\DocxExporter() : ($profile === self::REVIEW_PROFILE ? new Monthly\V2\DocxExporter() : new MonthlyWord())))
+            ? ($profile === self::ACTIONS_PROFILE ? new Monthly\V5\DocxExporter() : ($profile === self::PORTFOLIO_PROFILE ? new Monthly\V4\DocxExporter() : ($profile === self::REFINED_PROFILE ? new Monthly\V3\DocxExporter() : ($profile === self::REVIEW_PROFILE ? new Monthly\V2\DocxExporter() : new MonthlyWord()))))
             : new MonthlyExcel();
         return [
             'binary' => $exporter->toBinary($snapshot),
