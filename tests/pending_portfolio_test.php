@@ -3,7 +3,8 @@ require_once dirname(__DIR__).'/inc/autoload.php';
 use GlpiPlugin\G4freports\Ses\PendingPortfolio;
 use GlpiPlugin\G4freports\Ses\MonthlyExport;
 use GlpiPlugin\G4freports\Ses\Monthly\V1\Profile;
-use GlpiPlugin\G4freports\Ses\Monthly\V4\DocxExporter;
+use GlpiPlugin\G4freports\Ses\Monthly\V5\DocxExporter;
+use GlpiPlugin\G4freports\Ses\Monthly\V4\DocxExporter as PreviousExporter;
 function pendingCheck($ok,string $msg):void {if(!$ok)throw new RuntimeException($msg);}
 $rows=[
  ['kind'=>'total','id'=>0,'active_total'=>4],
@@ -33,7 +34,14 @@ $xml=$method->invoke($doc,$p,'Ação manual de teste');
 foreach(['8.1','8.2','8.3','8.4','8.5','02/12/2026','não o saldo histórico','Ação manual de teste','Aguardando usuário','Teste A','Rede'] as $v)pendingCheck(strpos($xml,$v)!==false,'Word contains '.$v);
 pendingCheck(strpos($method->invoke($doc,['available'=>false],''),'não está disponível')!==false,'Unavailable portfolio narrative');
 $s=['schema_version'=>Profile::SCHEMA,'rules_version'=>Profile::RULES,'severity_review'=>[],'pending_portfolio'=>$p];
-pendingCheck(MonthlyExport::profile(MonthlyExport::stamp($s))==='ses-monthly-v4','New profile');
+pendingCheck(MonthlyExport::profile(MonthlyExport::stamp($s))==='ses-monthly-v5','New profile');
+$old=$s; $old['monthly_export']=['profile'=>'ses-monthly-v4'];
+pendingCheck(MonthlyExport::profile($old)==='ses-monthly-v4','Previous portfolio profile preserved');
+foreach (['Responsável sugerido','Prazo sugerido','Até 2 dias úteis','Até 5 dias úteis'] as $v) pendingCheck(strpos($xml,$v)===false,'Removed action column or value '.$v);
+pendingCheck(strpos($xml,'Ação proposta')!==false && strpos($xml,'Monitorar a carteira')!==false,'Actions retained');
+$oldMethod=new ReflectionMethod(PreviousExporter::class,'pendingChapter');
+$oldMethod->setAccessible(true);
+pendingCheck(strpos($oldMethod->invoke(new PreviousExporter(),$p,''),'Prazo sugerido')!==false,'Archived V4 unchanged');
 unset($s['pending_portfolio']);
 pendingCheck(MonthlyExport::profile(MonthlyExport::stamp($s))==='ses-monthly-v3','RC2 preserved');
 echo "Pending portfolio tests OK\n";
