@@ -71,7 +71,9 @@ final class Repository
         }
         $calls = self::calls($callcenter, $input, $period, $capabilities['phone_survey'], $warnings, $capabilities['phone_survey_nota']);
 
+        $pendingPortfolio = PendingPortfolio::extract($glpi, $input, $warnings);
         return [
+            'pending_portfolio' => $pendingPortfolio,
             'tickets' => $tickets,
             'calls' => $calls,
             'warnings' => array_values(array_unique($warnings)),
