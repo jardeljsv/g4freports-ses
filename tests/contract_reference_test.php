@@ -77,7 +77,7 @@ $frontMonths = array_column($monthly['monthly_fronts'], null, 'id');
 referenceCheck($monthly['gross_value'] === '1410.00' && count($monthly['roster']) === 5, 'Monthly actuals use overlap and saved individual value, not contract rate');
 referenceCheck($frontMonths['n1']['professionals'] === 2 && $frontMonths['n1']['billed_days'] === 45 && $frontMonths['n1']['billed_value'] === '1350.00', 'Full and proportional workers aggregate into same front');
 referenceCheck($frontMonths['monitoramento']['professionals'] === 1 && $frontMonths['monitoramento']['billed_value'] === '60.00', 'Departure day included in billing and explicitly mapped front');
-referenceCheck($frontMonths['__unmapped']['professionals'] === 1 && $frontMonths['__unmapped']['billed_value'] === '0.00', 'Zero-rate billed worker retained without guessing shared front');
+referenceCheck($frontMonths['aplicacoes']['professionals'] === 1 && $frontMonths['aplicacoes']['billed_value'] === '0.00', 'Zero-rate support analyst follows Applications default without changing gross value');
 referenceCheck(array_sum(array_column($monthly['monthly_fronts'], 'professionals')) === $staff['denominator'] && $staff['denominator'] === 4, 'Front totals reconcile with INS10 billed count');
 referenceCheck(array_sum(array_map(static function ($row) { return Config::cents($row['billed_value']); }, $monthly['monthly_fronts'])) === Config::cents($monthly['gross_value']), 'Every billed amount reconciles with front totals');
 referenceCheck($monthly['contract_value_total'] === '562457.91', 'Staff values, exclusion, and day changes cannot change contractual baseline');
@@ -87,7 +87,7 @@ $excludedUnknown = Staff::summarize(Staff::rows([
 ]), '2026-06');
 $unknown = Finance::build(['period' => ['month' => '2026-06'], 'staff_register' => $excludedUnknown]);
 $unknownMonths = array_column($unknown['monthly_fronts'], null, 'id');
-referenceCheck(isset($unknownMonths['__unmapped']) && $unknownMonths['__unmapped']['professionals'] === 0, 'Unmapped zero row supports workbook changes without hiding newly billed workers');
+referenceCheck(!isset($unknownMonths['__unmapped']), 'Excluded unknown staff do not create an empty unmapped row in the monthly composition');
 
 $bad = [
     ['contract_total' => '-0.01'], ['contract_total' => '562457.911'],
