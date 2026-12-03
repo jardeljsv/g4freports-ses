@@ -169,54 +169,23 @@ final class FinanceSettings
 
     public static function profileKey(string $profile): string
     {
-        $text = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $profile)), 'UTF-8');
-        $text = strtr($text, [
-            'á'=>'a', 'à'=>'a', 'â'=>'a', 'ã'=>'a', 'ä'=>'a',
-            'é'=>'e', 'è'=>'e', 'ê'=>'e', 'ë'=>'e',
-            'í'=>'i', 'ì'=>'i', 'î'=>'i', 'ï'=>'i',
-            'ó'=>'o', 'ò'=>'o', 'ô'=>'o', 'õ'=>'o', 'ö'=>'o',
-            'ú'=>'u', 'ù'=>'u', 'û'=>'u', 'ü'=>'u', 'ç'=>'c',
-        ]);
-        // Source spreadsheets alternate between "Técnico de Rede" and "Técnico de Redes".
-        return preg_replace('/^tecnico de redes \(/', 'tecnico de rede (', $text);
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $profile)), 'UTF-8');
     }
 
-    /**
-     * Front resolution order: saved, valid assignment; known monitoring exceptions;
-     * SES operational profile defaults; otherwise an unambiguous contractual match.
-     * Saved assignments remain authoritative and unknown profiles are never guessed.
-     */
+    /** Explicit assignment, otherwise only a unique profile match may select a front. */
     public static function resolveFront(array $person, array $fronts): string
     {
-        $explicit = trim((string)($person['service_front'] ?? ''));
-        $ids = [];
-        foreach ($fronts as $front) $ids[(string)$front['id']] = true;
-        if ($explicit !== '') return isset($ids[$explicit]) ? $explicit : '__unmapped';
-
+        $explicit = $person['service_front'] ?? '';
         $profileKey = self::profileKey((string)($person['profile'] ?? ''));
-        $nameKey = self::profileKey((string)($person['name'] ?? ''));
-        $supportProfiles = [
-            'analista de suporte computacional pleno',
-            'analista de suporte computacional senior',
-        ];
-        $monitoringExceptions = [
-            'janaina de oliveira coelho',
-            'rael almeida da silva rosario',
-        ];
-        if (in_array($profileKey, $supportProfiles, true)) {
-            if (in_array($nameKey, $monitoringExceptions, true) && isset($ids['monitoramento'])) {
-                return 'monitoramento';
-            }
-            if (isset($ids['aplicacoes'])) return 'aplicacoes';
-        }
-
         $matches = [];
         foreach ($fronts as $front) {
+            if ($explicit !== '' && $explicit === $front['id']) return $front['id'];
             if ($profileKey === '') continue;
             foreach ($front['profiles'] ?? [] as $profile) {
                 if (self::profileKey($profile) === $profileKey) $matches[$front['id']] = true;
             }
         }
+        if ($explicit !== '') return '__unmapped';
         return count($matches) === 1 ? (string)key($matches) : '__unmapped';
     }
 
