@@ -57,7 +57,7 @@ referenceCheck(Finance::build(['input' => ['financial_config' => $zero]])['contr
 
 $fronts = $default['contract_fronts'];
 referenceCheck(Config::resolveFront(['profile' => "  TÉCNICO de suporte ao usuário de tecnologia da informação\nSÊNIOR "], $fronts) === 'n1', 'Case and whitespace normalized unique profile assignment');
-referenceCheck(Config::resolveFront(['profile' => 'Analista de suporte computacional Pleno'], $fronts) === '__unmapped', 'N2 versus monitoring ambiguity cannot silently choose first');
+referenceCheck(Config::resolveFront(['profile' => 'Analista de suporte computacional Pleno'], $fronts) === 'aplicacoes', 'Support analyst defaults to Applications even with historical profile overlap');
 referenceCheck(Config::resolveFront(['profile' => 'Analista de suporte computacional Pleno', 'service_front' => 'monitoramento'], $fronts) === 'monitoramento', 'Explicit assignment disambiguates shared profile');
 referenceCheck(Config::resolveFront(['profile' => 'Analista de suporte computacional Pleno', 'service_front' => 'deleted'], $fronts) === '__unmapped', 'Deleted assignment cannot infer a shared profile');
 referenceCheck(Config::resolveFront(['profile' => 'Técnico de suporte ao usuário de tecnologia da informação Pleno', 'service_front' => 'deleted'], $fronts) === '__unmapped', 'Deleted explicit assignment cannot silently move to a unique profile front');
