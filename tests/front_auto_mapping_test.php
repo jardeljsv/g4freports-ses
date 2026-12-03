@@ -28,7 +28,15 @@ foreach ([FinanceSettings::class, HistoricalFinanceSettings::class] as $resolver
         [['name' => 'Cargo novo', 'profile' => 'Cargo sem mapeamento'], '__unmapped'],
     ];
     foreach ($cases as [$row, $expected]) {
-        frontCheck($resolver::resolveFront($row, $fronts) === $expected, $resolver . ': ' . ($row['name'] ?? $row['profile']));
+        // Historical V1 is checksum-protected and intentionally retains its original
+        // ambiguous-profile resolution. Current SES uses the new operational defaults.
+        $historicalExpected = $expected;
+        if ($resolver === HistoricalFinanceSettings::class) {
+            $profileKey = FinanceSettings::profileKey((string)($row['profile'] ?? ''));
+            if (in_array($profileKey, ['analista de suporte computacional pleno', 'analista de suporte computacional senior'], true)
+                && empty($row['service_front'])) $historicalExpected = '__unmapped';
+        }
+        frontCheck($resolver::resolveFront($row, $fronts) === $historicalExpected, $resolver . ': ' . ($row['name'] ?? $row['profile']));
     }
 }
 
