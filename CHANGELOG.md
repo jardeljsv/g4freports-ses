@@ -1,5 +1,13 @@
 # 1.8.26-rc4 — 2026-12-03 (homologação)
 
+## Correção de integridade mensal (hotfix de homologação — 2026-12-03)
+
+- Restaurado `src/Ses/Monthly/V1/FinanceSettings.php` à versão original para preservar o hash de integridade SHA-256 do perfil `ses-monthly-v1`. A alteração anterior disparava HTTP 503 e bloqueava os downloads Word/Excel.
+- Mantido o classificador atual em `src/Ses/FinanceSettings.php`. Criado adaptador `src/Ses/Monthly/V6/XlsxExporter.php` para fornecer classificações explícitas ao exportador Excel histórico, sem alterar seus arquivos congelados.
+- `src/Ses/MonthlyExport.php` seleciona o adaptador somente para o perfil mensal V6. Perfis históricos V1–V5 continuam intactos.
+- Adicionado `tests/monthly_integrity_test.php` para conferir os 13 arquivos protegidos e o modelo DOCX. Validar esse teste em homologação antes de tentar exportar.
+- Mantida a identificação de versão 1.8.26-rc4 durante a correção pontual para evitar nova desativação automática do plugin pelo GLPI.
+
 - A composição mensal de faturamento SES agora classifica automaticamente os perfis de Analista de Suporte Computacional Pleno/Sênior na frente **Aplicações**. As exceções individuais de Janaina de Oliveira Coelho e Rael Almeida da Silva Rosario são destinadas à frente **Monitoramento**, quando não há frente explícita válida gravada.
 - Perfis de redes continuam na frente **Conectividade e Comunicação**, inclusive novas admissões de Analista de Redes e de Comunicação de Dados Sênior. Normalização tolera acentos, caixa, espaços repetidos e a variação `Técnico de Rede(s) (Telecomunicações) Sênior`.
 - Preserva a prioridade das atribuições manuais `service_front` válidas. Atribuições a frentes inexistentes e cargos não reconhecidos continuam sem classificação para revisão, sem inventar mapeamento.
