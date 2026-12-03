@@ -38,7 +38,7 @@ $base = ['admission_date' => '2026-01-01', 'monthly_value' => '300.00'];
 $staff = StaffRegister::summarize(StaffRegister::rows([
     ['id' => 'a', 'name' => 'A Integral', 'profile' => $profile] + $base,
     ['id' => 'b', 'name' => 'B Proporcional', 'profile' => $profile, 'departure_date' => '2026-06-02'] + $base,
-    ['id' => 'c', 'name' => 'C Compartilhado', 'profile' => $shared] + $base,
+    ['id' => 'c', 'name' => 'C Sem frente', 'profile' => 'Perfil sem frente'] + $base,
     ['id' => 'd', 'name' => 'D Monitoramento', 'profile' => $shared, 'service_front' => 'monitoramento'] + $base,
     ['id' => 'e', 'name' => 'E Desconsiderado', 'profile' => $profile, 'not_billed' => true] + $base,
     ['id' => 'f', 'name' => 'F Sem dias', 'profile' => 'Perfil sem frente', 'billing_days_overrides' => ['2026-06' => 0]] + $base,
