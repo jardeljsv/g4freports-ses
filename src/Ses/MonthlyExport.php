@@ -56,7 +56,7 @@ final class MonthlyExport
         // The fixed registry deliberately has no dynamic class/path lookup.
         $exporter = $format === 'docx'
             ? ($profile === self::CONTRACT_PROFILE ? new Monthly\V6\DocxExporter() : ($profile === self::ACTIONS_PROFILE ? new Monthly\V5\DocxExporter() : ($profile === self::PORTFOLIO_PROFILE ? new Monthly\V4\DocxExporter() : ($profile === self::REFINED_PROFILE ? new Monthly\V3\DocxExporter() : ($profile === self::REVIEW_PROFILE ? new Monthly\V2\DocxExporter() : new MonthlyWord())))))
-            : new MonthlyExcel();
+            : ($profile === self::CONTRACT_PROFILE ? new Monthly\V6\XlsxExporter() : new MonthlyExcel());
         return [
             'binary' => $exporter->toBinary($snapshot),
             'filename' => $exporter->filename($snapshot),
