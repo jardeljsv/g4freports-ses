@@ -1,3 +1,12 @@
+# 1.8.26-rc4 — 2026-12-03 (homologação)
+
+- A composição mensal de faturamento SES agora classifica automaticamente os perfis de Analista de Suporte Computacional Pleno/Sênior na frente **Aplicações**. As exceções individuais de Janaina de Oliveira Coelho e Rael Almeida da Silva Rosario são destinadas à frente **Monitoramento**, quando não há frente explícita válida gravada.
+- Perfis de redes continuam na frente **Conectividade e Comunicação**, inclusive novas admissões de Analista de Redes e de Comunicação de Dados Sênior. Normalização tolera acentos, caixa, espaços repetidos e a variação `Técnico de Rede(s) (Telecomunicações) Sênior`.
+- Preserva a prioridade das atribuições manuais `service_front` válidas. Atribuições a frentes inexistentes e cargos não reconhecidos continuam sem classificação para revisão, sem inventar mapeamento.
+- Profissionais com zero dias faturados não criam agrupamentos vazios na composição mensal. Quantidade e valor são somados somente para vínculos faturados; totais financeiros e histórico de admissões/saídas permanecem calculados pelas regras vigentes.
+- Implementação simultânea nos resolvers atual e histórico `Monthly/V1`. Adicionados testes de novas contratações, exceções, dias proporcionais e composição; mantida a branch `main` intacta.
+- Publicação de código e testes na branch `develop`. Validação de execução no servidor SAUDESV0170 depende da implantação da release em homologação.
+
 # 1.8.24 — 2026-10-26
 
 - Download de Word e Excel do mês arquivado no mesmo formato completo do relatório mensal, com revisão fixada e sem nova extração. JSON mantido.
