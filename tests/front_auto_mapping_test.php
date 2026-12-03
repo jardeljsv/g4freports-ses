@@ -33,7 +33,8 @@ foreach ([FinanceSettings::class, HistoricalFinanceSettings::class] as $resolver
         $historicalExpected = $expected;
         if ($resolver === HistoricalFinanceSettings::class) {
             $profileKey = FinanceSettings::profileKey((string)($row['profile'] ?? ''));
-            if (in_array($profileKey, ['analista de suporte computacional pleno', 'analista de suporte computacional senior'], true)
+            if ((in_array($profileKey, ['analista de suporte computacional pleno', 'analista de suporte computacional senior'], true)
+                || $profileKey === 'tecnico de rede (telecomunicacoes) senior')
                 && empty($row['service_front'])) $historicalExpected = '__unmapped';
         }
         frontCheck($resolver::resolveFront($row, $fronts) === $historicalExpected, $resolver . ': ' . ($row['name'] ?? $row['profile']));
