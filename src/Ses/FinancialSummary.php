@@ -85,9 +85,10 @@ final class FinancialSummary
         }
         unset($front);
         foreach ($roster as $row) {
+            // Professionals with zero billed days must not create empty financial buckets.
+            if (empty($row['counted_billed_month'])) continue;
             $id = FinanceSettings::resolveFront($row, $fronts);
             if (!isset($monthly[$id])) $monthly[$id] = ['id' => $id, 'label' => 'Sem frente informada', 'professionals' => 0, 'billed_days' => 0, 'cents' => 0];
-            if (empty($row['counted_billed_month'])) continue;
             $monthly[$id]['professionals']++;
             $monthly[$id]['billed_days'] += (int)$row['billed_days'];
             $monthly[$id]['cents'] += FinanceSettings::cents($row['billed_value']);
